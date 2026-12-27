@@ -1,0 +1,1965 @@
+{
+  "info": {
+    "_postman_id": "5d0f3c52-6b0e-4d0f-9a55-1f7f5f0f8a11",
+    "name": "השאלת ציוד – בדיקת השרת",
+    "description": "לפני ההרצה מפעילים את השרת עם נתוני ההדגמה: start-server-demo.cmd. בתיקייה הראשונה 17 הבקשות מתרגיל ההשלמה, ובשנייה שאר נקודות הקצה וההרשאות. מריצים את כל האוסף לפי הסדר, כי בקשות מאוחרות משתמשות בפריט ובהזמנה שנוצרו לפניהן. כל בקשה נשלחת עם Basic Auth של משתמש הדגמה.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "17 הבקשות מתרגיל ההשלמה",
+      "item": [
+        {
+          "name": "01 רשימת קטגוריות",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('רשימת הקטגוריות מתקבלת', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('יש לפחות קטגוריה אחת', () => {",
+                  "    pm.expect(pm.response.json()).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "pm.collectionVariables.set('categoryId', pm.response.json()[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{studentEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "02 ציוד פנוי בטווח תאריכים",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('רשימת הציוד הפנוי מתקבלת', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('כל הפריטים ברשימה תקינים', () => {",
+                  "    pm.response.json().forEach((item) => pm.expect(item.status).to.eql('OK'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{studentEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/available?from={{in1Day}}&to={{in3Days}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "available"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{in1Day}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{in3Days}}"
+                }
+              ]
+            },
+            "description": "U1, S1.1"
+          },
+          "response": []
+        },
+        {
+          "name": "03 הוספת פריט לקטלוג",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// ברקוד חדש בכל הרצה",
+                  "pm.collectionVariables.set('newBarcode', 'PM-' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('פריט חדש נוצר', () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set('newItemId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{managerEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
+            },
+            "description": "U4",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"barcode\": \"{{newBarcode}}\",\n  \"name\": \"מצלמת בדיקה\",\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04 הוספת פריט עם ברקוד קיים",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('ברקוד כפול נדחה', () => {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{managerEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
+            },
+            "description": "U4",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"barcode\": \"{{newBarcode}}\",\n  \"name\": \"פריט כפול\",\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "05 מצב פריט לא חוקי",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('מצב לא חוקי נדחה', () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{managerEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{newItemId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{newItemId}}",
+                "status"
+              ]
+            },
+            "description": "U4. המצבים החוקיים: OK, IN_INSPECTION, RETIRED",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"BROKEN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06 הזמנה תקינה",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('ההזמנה נוצרה', () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const loan = pm.response.json();",
+                  "pm.test('ההזמנה ממתינה לאיסוף', () => {",
+                  "    pm.expect(loan.status).to.eql('AWAITING_PICKUP');",
+                  "});",
+                  "pm.collectionVariables.set('loanId', loan.id);",
+                  "pm.collectionVariables.set('studentId', loan.studentId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{studentEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/loans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "loans"
+              ]
+            },
+            "description": "U1, S1.2",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": {{newItemId}},\n  \"pickupDate\": \"{{today}}\",\n  \"returnDate\": \"{{in3Days}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "07 הזמנה ליותר מ-7 ימים",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('הזמנה ליותר מ-7 ימים נדחית', () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{otherStudentEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/loans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "loans"
+              ]
+            },
+            "description": "S1.2",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": {{newItemId}},\n  \"pickupDate\": \"{{today}}\",\n  \"returnDate\": \"{{in8Days}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "08 הזמנה חופפת לאותו פריט",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('הזמנה חופפת נדחית', () => {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{otherStudentEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/loans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "loans"
+              ]
+            },
+            "description": "S1.1, S1.2",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": {{newItemId}},\n  \"pickupDate\": \"{{in1Day}}\",\n  \"returnDate\": \"{{in5Days}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "09 הזמנה רביעית לסטודנט עם 3 פריטים",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('הזמנה רביעית נדחית', () => {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test('הסיבה היא מגבלת 3 הפריטים', () => {",
+                  "    pm.expect(pm.response.json().error).to.include('3 פריטים');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{fullStudentEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/loans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "loans"
+              ]
+            },
+            "description": "S1.2. התאריכים פנויים, ולכן הסיבה היא רק מספר הפריטים",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": {{newItemId}},\n  \"pickupDate\": \"{{in5Days}}\",\n  \"returnDate\": \"{{in8Days}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10 הזמנה של סטודנט חסום",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('סטודנט חסום נדחה', () => {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test('הסיבה היא החסימה', () => {",
+                  "    pm.expect(pm.response.json().error).to.include('חסום');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{blockedStudentEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/loans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "loans"
+              ]
+            },
+            "description": "U5. התאריכים פנויים, ולכן הסיבה היא רק החסימה",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": {{newItemId}},\n  \"pickupDate\": \"{{in5Days}}\",\n  \"returnDate\": \"{{in8Days}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "11 ההשאלות של סטודנט אחד",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('ההשאלות של הסטודנט מתקבלות', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('כל השורות שייכות לסטודנט שביקשנו', () => {",
+                  "    const wanted = Number(pm.collectionVariables.get('studentId'));",
+                  "    pm.expect(pm.response.json()).to.not.be.empty;",
+                  "    pm.response.json().forEach((loan) => pm.expect(loan.studentId).to.eql(wanted));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{managerEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/loans?studentId={{studentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "loans"
+              ],
+              "query": [
+                {
+                  "key": "studentId",
+                  "value": "{{studentId}}"
+                }
+              ]
+            },
+            "description": "U2, N3"
+          },
+          "response": []
+        },
+        {
+          "name": "12 מסירה לפי ברקוד ותעודת זהות",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('המסירה נרשמה', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('נשמרו שעת המסירה ושם המנהל', () => {",
+                  "    const loan = pm.response.json();",
+                  "    pm.expect(loan.status).to.eql('ON_LOAN');",
+                  "    pm.expect(loan.pickedUpAt).to.be.a('string');",
+                  "    pm.expect(loan.pickedUpBy).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{managerEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/loans/pickup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "loans",
+                "pickup"
+              ]
+            },
+            "description": "U2, S2.1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"barcode\": \"{{newBarcode}}\",\n  \"nationalId\": \"{{studentNationalId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "13 מסירה בלי הזמנה תואמת",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('מסירה בלי הזמנה נדחית', () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{managerEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/loans/pickup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "loans",
+                "pickup"
+              ]
+            },
+            "description": "S2.1. ההזמנה כבר נמסרה בבקשה 12, ולכן אין יותר הזמנה שממתינה",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"barcode\": \"{{newBarcode}}\",\n  \"nationalId\": \"{{studentNationalId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "14 החזרה עם נזק בלי תיאור",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('נזק בלי תיאור נדחה', () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{managerEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/loans/{{loanId}}/return",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "loans",
+                "{{loanId}}",
+                "return"
+              ]
+            },
+            "description": "S2.2",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"condition\": \"DAMAGED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "15 החזרה תקינה",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('ההחזרה נרשמה', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('ההשאלה נסגרה', () => {",
+                  "    pm.expect(pm.response.json().status).to.eql('RETURNED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{managerEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/loans/{{loanId}}/return",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "loans",
+                "{{loanId}}",
+                "return"
+              ]
+            },
+            "description": "U2, S2.2, S2.3",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"condition\": \"OK\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "16 תזכורות ואיחורים",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('רשימת התזכורות מתקבלת', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('כל שורה היא תזכורת או איחור', () => {",
+                  "    pm.response.json().forEach((row) => pm.expect(row.type).to.be.oneOf(['REMINDER', 'OVERDUE']));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{managerEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/due",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "due"
+              ]
+            },
+            "description": "U3"
+          },
+          "response": []
+        },
+        {
+          "name": "17 ביטול הזמנות שלא נאספו",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('הביטול עבד', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('מתקבל מספר ההזמנות שבוטלו', () => {",
+                  "    pm.expect(pm.response.json().cancelledCount).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{managerEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/loans/cancel-uncollected",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "loans",
+                "cancel-uncollected"
+              ]
+            },
+            "description": "S1.3"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "שאר נקודות הקצה והרשאות",
+      "item": [
+        {
+          "name": "18 מי מחובר, לפני התחברות",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('אורח מקבל 204', () => {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "",
+                  "// העוגייה נשלחת חזרה בכותרת בבקשה הבאה, כמו שהדפדפן עושה",
+                  "if (pm.cookies.get('XSRF-TOKEN')) pm.collectionVariables.set('csrfToken', pm.cookies.get('XSRF-TOKEN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "N3"
+          },
+          "response": []
+        },
+        {
+          "name": "19 התחברות עם סיסמה שגויה",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('סיסמה שגויה נדחית', () => {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "// העוגייה נשלחת חזרה בכותרת בבקשה הבאה, כמו שהדפדפן עושה",
+                  "if (pm.cookies.get('XSRF-TOKEN')) pm.collectionVariables.set('csrfToken', pm.cookies.get('XSRF-TOKEN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "N3",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{managerEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "wrong-password",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "20 התחברות",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('ההתחברות הצליחה', () => {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "",
+                  "// העוגייה נשלחת חזרה בכותרת בבקשה הבאה, כמו שהדפדפן עושה",
+                  "if (pm.cookies.get('XSRF-TOKEN')) pm.collectionVariables.set('csrfToken', pm.cookies.get('XSRF-TOKEN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "N3",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{managerEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "21 מי מחובר, אחרי התחברות",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('המשתמש המחובר מתקבל', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('זה מנהל המחסן, בלי הסיסמה שלו', () => {",
+                  "    pm.expect(pm.response.json().role).to.eql('WAREHOUSE_MANAGER');",
+                  "    pm.expect(pm.response.text()).to.not.include('password');",
+                  "});",
+                  "// העוגייה נשלחת חזרה בכותרת בבקשה הבאה, כמו שהדפדפן עושה",
+                  "if (pm.cookies.get('XSRF-TOKEN')) pm.collectionVariables.set('csrfToken', pm.cookies.get('XSRF-TOKEN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "N3"
+          },
+          "response": []
+        },
+        {
+          "name": "22 התנתקות",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('ההתנתקות הצליחה', () => {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "N3"
+          },
+          "response": []
+        },
+        {
+          "name": "23 בקשה בלי התחברות",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('בלי התחברות אין גישה', () => {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/loans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "loans"
+              ]
+            },
+            "description": "N3"
+          },
+          "response": []
+        },
+        {
+          "name": "24 הרשמת סטודנט",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// סטודנט חדש בכל הרצה",
+                  "const digits = String(Date.now()).slice(-8);",
+                  "pm.collectionVariables.set('newNationalId', '3' + digits);",
+                  "pm.collectionVariables.set('newEmail', `test.${digits}@student.college.ac.il`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('הסטודנט נרשם', () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('הרשמה יוצרת תמיד סטודנט', () => {",
+                  "    pm.expect(pm.response.json().role).to.eql('STUDENT');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{managerEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "N3",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"סטודנט בדיקה\",\n  \"nationalId\": \"{{newNationalId}}\",\n  \"email\": \"{{newEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "25 הרשמה עם דוא\"ל שלא מהמכללה",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('דוא\"ל שלא מהמכללה נדחה', () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{managerEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "N3",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"סטודנט בדיקה\",\n  \"nationalId\": \"399999999\",\n  \"email\": \"someone@example.com\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "26 כל הקטלוג",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('הקטלוג מתקבל', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const item = pm.response.json()[0];",
+                  "pm.collectionVariables.set('catalogItemId', item.id);",
+                  "pm.collectionVariables.set('catalogBarcode', item.barcode);",
+                  "pm.collectionVariables.set('catalogName', item.name);",
+                  "pm.collectionVariables.set('catalogCategoryId', item.categoryId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{managerEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
+            },
+            "description": "U4"
+          },
+          "response": []
+        },
+        {
+          "name": "27 עדכון פריט",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('הפריט עודכן', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{managerEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{catalogItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{catalogItemId}}"
+              ]
+            },
+            "description": "U4",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"barcode\": \"{{catalogBarcode}}\",\n  \"name\": \"{{catalogName}}\",\n  \"categoryId\": {{catalogCategoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "28 סטודנט מנסה להוסיף פריט",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('לסטודנט אין הרשאה לקטלוג', () => {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{studentEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
+            },
+            "description": "N3",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"barcode\": \"NOT-ALLOWED\",\n  \"name\": \"פריט\",\n  \"categoryId\": {{catalogCategoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "29 רשימת הסטודנטים",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('רשימת הסטודנטים מתקבלת', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const added = pm.response.json().find((s) => s.email === pm.collectionVariables.get('newEmail'));",
+                  "pm.test('הסטודנט החדש ברשימה', () => {",
+                  "    pm.expect(added).to.be.an('object');",
+                  "});",
+                  "pm.collectionVariables.set('newStudentId', added.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{managerEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students"
+              ]
+            },
+            "description": "U5"
+          },
+          "response": []
+        },
+        {
+          "name": "30 חסימת סטודנט",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('הסטודנט נחסם', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('הסטודנט מסומן כחסום', () => {",
+                  "    pm.expect(pm.response.json().blocked).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{managerEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/students/{{newStudentId}}/blocked",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "{{newStudentId}}",
+                "blocked"
+              ]
+            },
+            "description": "U5",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"blocked\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "31 סטודנט מבקש השאלות של סטודנט אחר",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('סטודנט רואה רק את ההשאלות שלו', () => {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{studentEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/loans?studentId={{newStudentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "loans"
+              ],
+              "query": [
+                {
+                  "key": "studentId",
+                  "value": "{{newStudentId}}"
+                }
+              ]
+            },
+            "description": "N3"
+          },
+          "response": []
+        },
+        {
+          "name": "32 ההודעות שלי",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('ההודעות של הסטודנט מתקבלות', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('יש תזכורת להחזרה מחר', () => {",
+                  "    pm.expect(pm.response.json().map((m) => m.type)).to.include('REMINDER');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{reminderStudentEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/mine",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "mine"
+              ]
+            },
+            "description": "U3"
+          },
+          "response": []
+        },
+        {
+          "name": "33 יומן הפעולות",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('היומן מתקבל', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/audit-log",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "audit-log"
+              ]
+            },
+            "description": "N3"
+          },
+          "response": []
+        },
+        {
+          "name": "34 מנהל מחסן מבקש את היומן",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('היומן פתוח רק למנהל המערכת', () => {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{managerEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{demoPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/audit-log",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "audit-log"
+              ]
+            },
+            "description": "N3"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// תאריכים יחסיים להיום, כדי שהאוסף יעבוד בכל יום",
+          "const day = (offset) => {",
+          "    const d = new Date();",
+          "    d.setDate(d.getDate() + offset);",
+          "    const two = (n) => String(n).padStart(2, '0');",
+          "    return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;",
+          "};",
+          "pm.collectionVariables.set('today', day(0));",
+          "pm.collectionVariables.set('in1Day', day(1));",
+          "pm.collectionVariables.set('in3Days', day(3));",
+          "pm.collectionVariables.set('in5Days', day(5));",
+          "pm.collectionVariables.set('in8Days', day(8));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "demoPassword",
+      "value": "Demo2026!"
+    },
+    {
+      "key": "managerEmail",
+      "value": "warehouse@college.ac.il"
+    },
+    {
+      "key": "studentEmail",
+      "value": "roi.gabay@student.college.ac.il"
+    },
+    {
+      "key": "studentNationalId",
+      "value": "200000108"
+    },
+    {
+      "key": "otherStudentEmail",
+      "value": "maya.mizrahi@student.college.ac.il"
+    },
+    {
+      "key": "fullStudentEmail",
+      "value": "ori.azulay@student.college.ac.il"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@college.ac.il"
+    },
+    {
+      "key": "reminderStudentEmail",
+      "value": "noa.cohen@student.college.ac.il"
+    },
+    {
+      "key": "blockedStudentEmail",
+      "value": "tamar.friedman@student.college.ac.il"
+    }
+  ]
+}

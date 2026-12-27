@@ -1,0 +1,17 @@
+# secrets
+.env
+
+# build output
+target/
+node_modules/
+dist/
+
+# editors and OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Postman app settings
+.postman/
+postman/globals/

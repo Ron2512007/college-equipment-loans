@@ -1,0 +1,179 @@
+Full run of equipment-loans.postman_collection.json with Newman (Postman's command-line runner).
+It ran against a test copy of the server on port 8099, with fresh demo data. The default address in the collection is http://localhost:8081.
+
+newman
+
+השאלת ציוד – בדיקת השרת
+
+Folder 17 הבקשות מתרגיל ההשלמה
+Sub-folder 01 רשימת קטגוריות
+  GET http://localhost:8099/api/categories [200 OK, 682B, 288ms]
+  Pass  רשימת הקטגוריות מתקבלת
+  Pass  יש לפחות קטגוריה אחת
+
+Sub-folder 02 ציוד פנוי בטווח תאריכים
+  GET http://localhost:8099/api/items/available?from=2026-12-28&to=2026-12-30 [200 OK, 1.95kB, 117ms]
+  Pass  רשימת הציוד הפנוי מתקבלת
+  Pass  כל הפריטים ברשימה תקינים
+
+Sub-folder 03 הוספת פריט לקטלוג
+  POST http://localhost:8099/api/items [201 Created, 450B, 172ms]
+  Pass  פריט חדש נוצר
+
+Sub-folder 04 הוספת פריט עם ברקוד קיים
+  POST http://localhost:8099/api/items [409 Conflict, 402B, 93ms]
+  Pass  ברקוד כפול נדחה
+
+Sub-folder 05 מצב פריט לא חוקי
+  PATCH http://localhost:8099/api/items/25/status [400 Bad Request, 396B, 89ms]
+  Pass  מצב לא חוקי נדחה
+
+Sub-folder 06 הזמנה תקינה
+  POST http://localhost:8099/api/loans [201 Created, 640B, 143ms]
+  Pass  ההזמנה נוצרה
+  Pass  ההזמנה ממתינה לאיסוף
+
+Sub-folder 07 הזמנה ליותר מ-7 ימים
+  POST http://localhost:8099/api/loans [400 Bad Request, 366B, 83ms]
+  Pass  הזמנה ליותר מ-7 ימים נדחית
+
+Sub-folder 08 הזמנה חופפת לאותו פריט
+  POST http://localhost:8099/api/loans [409 Conflict, 396B, 95ms]
+  Pass  הזמנה חופפת נדחית
+
+Sub-folder 09 הזמנה רביעית לסטודנט עם 3 פריטים
+  POST http://localhost:8099/api/loans [409 Conflict, 401B, 88ms]
+  Pass  הזמנה רביעית נדחית
+  Pass  הסיבה היא מגבלת 3 הפריטים
+
+Sub-folder 10 הזמנה של סטודנט חסום
+  POST http://localhost:8099/api/loans [409 Conflict, 382B, 86ms]
+  Pass  סטודנט חסום נדחה
+  Pass  הסיבה היא החסימה
+
+Sub-folder 11 ההשאלות של סטודנט אחד
+  GET http://localhost:8099/api/loans?studentId=10 [200 OK, 637B, 89ms]
+  Pass  ההשאלות של הסטודנט מתקבלות
+  Pass  כל השורות שייכות לסטודנט שביקשנו
+
+Sub-folder 12 מסירה לפי ברקוד ותעודת זהות
+  POST http://localhost:8099/api/loans/pickup [200 OK, 678B, 107ms]
+  Pass  המסירה נרשמה
+  Pass  נשמרו שעת המסירה ושם המנהל
+
+Sub-folder 13 מסירה בלי הזמנה תואמת
+  POST http://localhost:8099/api/loans/pickup [404 Not Found, 430B, 83ms]
+  Pass  מסירה בלי הזמנה נדחית
+
+Sub-folder 14 החזרה עם נזק בלי תיאור
+  POST http://localhost:8099/api/loans/11/return [400 Bad Request, 377B, 87ms]
+  Pass  נזק בלי תיאור נדחה
+
+Sub-folder 15 החזרה תקינה
+  POST http://localhost:8099/api/loans/11/return [200 OK, 703B, 101ms]
+  Pass  ההחזרה נרשמה
+  Pass  ההשאלה נסגרה
+
+Sub-folder 16 תזכורות ואיחורים
+  GET http://localhost:8099/api/notifications/due [200 OK, 687B, 87ms]
+  Pass  רשימת התזכורות מתקבלת
+  Pass  כל שורה היא תזכורת או איחור
+
+Sub-folder 17 ביטול הזמנות שלא נאספו
+  POST http://localhost:8099/api/loans/cancel-uncollected [200 OK, 346B, 99ms]
+  Pass  הביטול עבד
+  Pass  מתקבל מספר ההזמנות שבוטלו
+
+Folder שאר נקודות הקצה והרשאות
+Sub-folder 18 מי מחובר, לפני התחברות
+  GET http://localhost:8099/api/auth/me [204 No Content, 282B, 4ms]
+  Pass  אורח מקבל 204
+
+Sub-folder 19 התחברות עם סיסמה שגויה
+  POST http://localhost:8099/api/auth/login [401 Unauthorized, 410B, 83ms]
+  Pass  סיסמה שגויה נדחית
+
+Sub-folder 20 התחברות
+  POST http://localhost:8099/api/auth/login [204 No Content, 498B, 91ms]
+  Pass  ההתחברות הצליחה
+
+Sub-folder 21 מי מחובר, אחרי התחברות
+  GET http://localhost:8099/api/auth/me [200 OK, 445B, 6ms]
+  Pass  המשתמש המחובר מתקבל
+  Pass  זה מנהל המחסן, בלי הסיסמה שלו
+
+Sub-folder 22 התנתקות
+  POST http://localhost:8099/api/auth/logout [204 No Content, 354B, 3ms]
+  Pass  ההתנתקות הצליחה
+
+Sub-folder 23 בקשה בלי התחברות
+  GET http://localhost:8099/api/loans [401 Unauthorized, 547B, 8ms]
+  Pass  בלי התחברות אין גישה
+
+Sub-folder 24 הרשמת סטודנט
+  POST http://localhost:8099/api/auth/register [201 Created, 441B, 172ms]
+  Pass  הסטודנט נרשם
+  Pass  הרשמה יוצרת תמיד סטודנט
+
+Sub-folder 25 הרשמה עם דוא"ל שלא מהמכללה
+  POST http://localhost:8099/api/auth/register [400 Bad Request, 394B, 91ms]
+  Pass  דוא"ל שלא מהמכללה נדחה
+
+Sub-folder 26 כל הקטלוג
+  GET http://localhost:8099/api/items [200 OK, 3.28kB, 88ms]
+  Pass  הקטלוג מתקבל
+
+Sub-folder 27 עדכון פריט
+  PUT http://localhost:8099/api/items/23 [200 OK, 435B, 94ms]
+  Pass  הפריט עודכן
+
+Sub-folder 28 סטודנט מנסה להוסיף פריט
+  POST http://localhost:8099/api/items [403 Forbidden, 401B, 76ms]
+  Pass  לסטודנט אין הרשאה לקטלוג
+
+Sub-folder 29 רשימת הסטודנטים
+  GET http://localhost:8099/api/students [200 OK, 1.72kB, 85ms]
+  Pass  רשימת הסטודנטים מתקבלת
+  Pass  הסטודנט החדש ברשימה
+
+Sub-folder 30 חסימת סטודנט
+  PATCH http://localhost:8099/api/students/11/blocked [200 OK, 459B, 95ms]
+  Pass  הסטודנט נחסם
+  Pass  הסטודנט מסומן כחסום
+
+Sub-folder 31 סטודנט מבקש השאלות של סטודנט אחר
+  GET http://localhost:8099/api/loans?studentId=11 [403 Forbidden, 401B, 86ms]
+  Pass  סטודנט רואה רק את ההשאלות שלו
+
+Sub-folder 32 ההודעות שלי
+  GET http://localhost:8099/api/notifications/mine [200 OK, 482B, 87ms]
+  Pass  ההודעות של הסטודנט מתקבלות
+  Pass  יש תזכורת להחזרה מחר
+
+Sub-folder 33 יומן הפעולות
+  GET http://localhost:8099/api/audit-log [200 OK, 1.87kB, 86ms]
+  Pass  היומן מתקבל
+
+Sub-folder 34 מנהל מחסן מבקש את היומן
+  GET http://localhost:8099/api/audit-log [403 Forbidden, 401B, 78ms]
+  Pass  היומן פתוח רק למנהל המערכת
+
+------------------------------------------------------------------
+|                         |          executed |           failed |
+--------------------------+-------------------+-------------------
+|              iterations |                 1 |                0 |
+--------------------------+-------------------+-------------------
+|                requests |                34 |                0 |
+--------------------------+-------------------+-------------------
+|            test-scripts |                34 |                0 |
+--------------------------+-------------------+-------------------
+|      prerequest-scripts |                36 |                0 |
+--------------------------+-------------------+-------------------
+|              assertions |                49 |                0 |
+------------------------------------------------------------------
+| total run duration: 5.9s                                       |
+------------------------------------------------------------------
+| total data received: 11.18kB (approx)                          |
+------------------------------------------------------------------
+| average response time: 92ms [min: 3ms, max: 288ms, s.d.: 50ms] |
+------------------------------------------------------------------
