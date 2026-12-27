@@ -35,7 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class DemoData implements CommandLineRunner {
 
-    /** One password for all the demo users. It exists only in this profile. */
+    /** One password for all the demo users. database/2-mock-data.sql uses the same one. */
     public static final String PASSWORD = "Demo2026!";
 
     private final UserRepository userRepository;

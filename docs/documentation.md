@@ -2,7 +2,17 @@
 
 # תיעוד המערכת
 
-[1. איפה כל שלב](#stages) · [2. תרשים ERD](#erd) · [3. מבנה השרת](#server) · [4. נקודות קצה](#api) · [5. הרשאות ואבטחה](#security) · [6. עקיבות דרישות](#requirements) · [7. בדיקות](#tests) · [8. מסכי הלקוח](#screens) · [9. מה לא כלול](#limits)
+[1. איפה כל שלב](#stages) · [2. תרשים ישויות וסקריפטים](#erd) · [3. מבנה השרת](#server) · [4. נקודות קצה](#api) · [5. טבלת הרשאות](#security) · [6. טבלת עקיבות](#requirements) · [7. בדיקות](#tests) · [8. מסכי הלקוח](#screens) · [9. מה לא כלול](#limits)
+
+**מה נדרש לבדיקה ואיפה זה נמצא:**
+
+| # | נדרש | איפה |
+|---|---|---|
+| 1 | תרשים ישויות (Schema) של מסד הנתונים | [פרק 2](#erd) |
+| 2 | רשימת נקודות קצה | [פרק 4](#api) |
+| 3 | טבלת הרשאות | [פרק 5](#security) |
+| 4 | סקריפטים למבנה מסד הנתונים, עם נתוני דמה (Mock Data) | [`1-schema.sql`](../database/1-schema.sql), [`2-mock-data.sql`](../database/2-mock-data.sql), הסבר ב[פרק 2](#sql) |
+| 5 | טבלת עקיבות | [פרק 6](#requirements) |
 
 <a id="stages"></a>
 ## 1. איפה כל שלב
@@ -10,14 +20,14 @@
 | שלב | מה נבנה | איפה |
 |---|---|---|
 | 1. ERD | תרשים של 8 ישויות עם הסבר לכל קשר, זהה למחלקות `@Entity` | [פרק 2](#erd) |
-| 2–3. פרויקט וישויות | תלויות Spring Data JPA, Lombok ו-DevTools. הטבלאות נוצרות מהמחלקות, בלי סקריפט SQL | [`pom.xml`](../server/pom.xml), [`entity`](../server/src/main/java/com/college/loans/entity) |
+| 2–3. פרויקט וישויות | תלויות Spring Data JPA, Lombok ו-DevTools. השרת יוצר את הטבלאות מהמחלקות, ויש גם [סקריפטים](#sql) שיוצרים אותן בלי השרת | [`pom.xml`](../server/pom.xml), [`entity`](../server/src/main/java/com/college/loans/entity) |
 | 4. שכבות | Repository, Service ו-Controller לכל נושא. הכללים בשירותים, והתשובות הן מחלקות DTO. לכל נקודת קצה יש בקשה ב-[Postman](../postman) | [`repository`](../server/src/main/java/com/college/loans/repository), [`service`](../server/src/main/java/com/college/loans/service), [`controller`](../server/src/main/java/com/college/loans/controller), [`dto`](../server/src/main/java/com/college/loans/dto) |
 | 5. אבטחה | Spring Security, סיסמאות מוצפנות ב-BCrypt, תפקידים. המשתמש נלקח מההתחברות ולא מהבקשה | [`SecurityConfig`](../server/src/main/java/com/college/loans/config/SecurityConfig.java), [`security`](../server/src/main/java/com/college/loans/security) |
 | 6. לקוח | אפליקציית React נפרדת עם מסך התחברות, הרשמה, מסך סטודנט ומסך מחסן. צילומי מסך ב[פרק 8](#screens) | [`client/src`](../client/src) |
 | 7. מאגר | README, תיעוד, אוסף Postman. סיסמת מסד הנתונים לא נמצאת במאגר | [README](../README.md), [`postman`](../postman) |
 
 <a id="erd"></a>
-## 2. תרשים ERD
+## 2. תרשים ישויות (Schema, ERD)
 
 </div>
 
@@ -123,6 +133,43 @@ erDiagram
 | `returns.item_condition` | `OK` תקין, `MINOR_DEFECT` פגם קל, `DAMAGED` נזק, `MISSING_ACCESSORY` חסר אביזר |
 | `notify_type` | `REMINDER` תזכורת, `OVERDUE` איחור, `CANCELLED` ביטול, `RETURN_RECEIPT` אישור החזרה |
 
+<a id="sql"></a>
+**סקריפטים למסד הנתונים**
+
+| סדר | קובץ | מה הוא עושה |
+|---|---|---|
+| 1 | [`database/1-schema.sql`](../database/1-schema.sql) | יוצר את מסד הנתונים `college_equipment`: 8 טבלאות, מפתחות, אינדקסים, 3 אילוצי `CHECK` ו-2 טריגרים |
+| 2 | [`database/2-mock-data.sql`](../database/2-mock-data.sql) | ממלא את כל הטבלאות בנתוני דמה, ובסוף מציג כמה שורות יש בכל טבלה ואת כל ההשאלות |
+
+**הסקריפט הראשון מוחק את הטבלאות הקיימות ב-`college_equipment` ויוצר אותן מחדש.** אפשר להריץ את שניהם שוב בכל זמן.
+
+- **MySQL Workbench:** פותחים את הקובץ הראשון (File ← Open SQL Script), מריצים את כולו (סמל הברק), ואז עושים אותו דבר עם הקובץ השני.
+- **מהטרמינל**, בתיקייה הראשית של הפרויקט:
+
+</div>
+
+```
+mysql -u root -p -e "source database/1-schema.sql"
+mysql -u root -p -e "source database/2-mock-data.sql"
+```
+
+<div dir="rtl">
+
+התאריכים מחושבים לפי יום ההרצה, ולכן יש תמיד השאלה באיחור, החזרה למחר ואיסוף להיום. מה שמופיע בנתונים:
+
+| טבלה | שורות | מה אפשר לראות |
+|---|---|---|
+| `users` | 12 | מנהל מחסן, מנהלת מערכת ו-10 סטודנטים |
+| `students` | 10 | תמר פרידמן חסומה |
+| `categories` | 9 | |
+| `items` | 24 | `PRJ-001` בבדיקה, `OTH-002` הוצא משימוש, השאר תקינים |
+| `loans` | 11 | כל המצבים: ממתינה לאיסוף, מושאל, הוחזר, בוטלה |
+| `returns` | 2 | החזרה תקינה והחזרה עם נזק |
+| `notifications` | 6 | תזכורת, איחור, ביטול ואישור החזרה |
+| `audit_log` | 20 | ההיסטוריה של השורות האלה |
+
+כדי לעבוד מול הנתונים האלה באתר, מפעילים את `start-server.cmd` (ולא את `start-server-demo.cmd`, שמוחק את הטבלאות וטוען נתונים משלו). המשתמשים והסיסמה מופיעים ב-[README](../README.md).
+
 <a id="server"></a>
 ## 3. מבנה השרת
 
@@ -186,7 +233,7 @@ Client -> Controller (@Valid DTO) -> Service (rules, @Transactional) -> Reposito
 | 409 | הבקשה תקינה אבל מתנגשת עם המצב: פריט תפוס, ברקוד קיים, 3 פריטים, סטודנט חסום או מאחר |
 
 <a id="security"></a>
-## 5. הרשאות ואבטחה
+## 5. טבלת הרשאות ואבטחה
 
 | פעולה | אורח | סטודנט | מנהל מחסן | מנהל מערכת |
 |---|---|---|---|---|
@@ -211,22 +258,24 @@ Client -> Controller (@Valid DTO) -> Service (rules, @Transactional) -> Reposito
 <a id="requirements"></a>
 ## 6. טבלת עקיבות (Traceability)
 
-| דרישה | איפה ממומשת | מצב |
-|---|---|---|
-| U1 חיפוש ציוד פנוי והזמנה | `ItemService`, `LoanService.book`, `StudentPage` | ✔ |
-| U2 רישום מסירה והחזרה | `LoanService.pickup`, `LoanService.giveBack`, `DeskTab` | ✔ |
-| U3 תזכורת יום לפני, והודעה בכל יום איחור | `NotificationService.sendDailyReminders`, `DailyJobs` | חלקי: ההודעה מוצגת במערכת, לא נשלח דוא"ל |
-| U4 הוספה, עדכון והוצאה משימוש | `ItemService`, `CatalogTab` | ✔ |
-| U5 מאחר או חסום לא מזמין | `LoanService.checkStudentMayBook`, `StudentsTab` | ✔ |
-| S1.1 סינון לפי קטגוריה ותאריכים, רק פריט תקין ולא תפוס | `ItemRepository`, `ItemService` | ✔ |
-| S1.2 עד 7 ימים, עד 3 פריטים, "ממתינה לאיסוף" | `LoanService.checkDates`, `LoanService.checkStudentMayBook` | ✔ |
-| S1.3 ביטול הזמנה שלא נאספה והודעה | `LoanService.cancelUncollected`, `DailyJobs` | ✔ |
-| S2.1 ברקוד ותעודת זהות, רק הזמנה להיום, שמירת שעה ושם המנהל | `LoanService.pickup` | ✔ קורא ברקוד מקליד לשדה כמו מקלדת |
-| S2.2 מצב מרשימה סגורה, תיאור חובה עד 500 תווים, תמונה לא חובה | `LoanService.giveBack`, `ReturnForm` | חלקי: תמונה כקישור, בלי העלאת קובץ |
-| S2.3 תקין חוזר למלאי מיד, אחרת לבדיקה, ואישור לסטודנט | `LoanService.giveBack`, `NotificationService` | ✔ |
-| N1 95% מהחיפושים תוך 2 שניות עם 200 משתמשים | אינדקסים ב-`items` וב-`loans` | לא נמדד תחת עומס |
-| N2 זמינות 99.5% בשעות הפעילות | | לא נמדד, תלוי בשרת של המכללה |
-| N3 התחברות, הרשאות, HTTPS, יומן | `SecurityConfig`, `AuditService`, טריגרים | חלקי: אין חיבור ל-SSO של המכללה ואין HTTPS בהרצה מקומית |
+כל דרישה, איפה היא ממומשת בקוד ואיך היא נבדקה. המספרים הם של בקשות Postman ב[פרק 7](#tests). העמודה "דרישה" ב[טבלת נקודות הקצה](#api) מקשרת גם בין כל נקודת קצה לדרישה שלה.
+
+| דרישה | איפה ממומשת | איך נבדקה | מצב |
+|---|---|---|---|
+| U1 חיפוש ציוד פנוי והזמנה | `ItemService`, `LoanService.book`, `StudentPage` | `ApiTest.availableItems`, `ApiTest.book` · Postman 2, 6 | ✔ |
+| U2 רישום מסירה והחזרה | `LoanService.pickup`, `LoanService.giveBack`, `DeskTab` | `ApiTest.pickupAndReturn` · Postman 11, 12, 15 | ✔ |
+| U3 תזכורת יום לפני, והודעה בכל יום איחור | `NotificationService.sendDailyReminders`, `DailyJobs` | Postman 16, 32 | חלקי: ההודעה מוצגת במערכת, לא נשלח דוא"ל |
+| U4 הוספה, עדכון והוצאה משימוש | `ItemService`, `CatalogTab` | `ApiTest.addItem`, `ApiTest.changeItemStatus` · Postman 3, 4, 5, 26, 27 | ✔ |
+| U5 מאחר או חסום לא מזמין | `LoanService.checkStudentMayBook`, `StudentsTab` | `LoanServiceTest.rejectsBlockedStudent`, `LoanServiceTest.rejectsLateStudent` · Postman 10, 29, 30 | ✔ |
+| S1.1 סינון לפי קטגוריה ותאריכים, רק פריט תקין ולא תפוס | `ItemRepository`, `ItemService` | `ApiTest.availableItems`, `LoanServiceTest.rejectsOverlap`, `BookingRaceTest` · Postman 2, 8 | ✔ |
+| S1.2 עד 7 ימים, עד 3 פריטים, "ממתינה לאיסוף" | `LoanService.checkDates`, `LoanService.checkStudentMayBook` | `LoanServiceTest.allowsSevenDays`, `LoanServiceTest.rejectsEightDays`, `LoanServiceTest.rejectsFourthItem` · Postman 6, 7, 9 | ✔ |
+| S1.3 ביטול הזמנה שלא נאספה והודעה | `LoanService.cancelUncollected`, `DailyJobs` | `LoanServiceTest.keepsTodaysBookingsBeforeClosing`, `LoanServiceTest.cancelsTodaysBookingsAfterClosing` · Postman 17 | ✔ |
+| S2.1 ברקוד ותעודת זהות, רק הזמנה להיום, שמירת שעה ושם המנהל | `LoanService.pickup` | `LoanServiceTest.picksUp`, `LoanServiceTest.rejectsPickupWithoutBooking` · Postman 12, 13 | ✔ קורא ברקוד מקליד לשדה כמו מקלדת |
+| S2.2 מצב מרשימה סגורה, תיאור חובה עד 500 תווים, תמונה לא חובה | `LoanService.giveBack`, `ReturnForm` | `LoanServiceTest.rejectsDamageWithoutDescription` · Postman 14 | חלקי: תמונה כקישור, בלי העלאת קובץ |
+| S2.3 תקין חוזר למלאי מיד, אחרת לבדיקה, ואישור לסטודנט | `LoanService.giveBack`, `NotificationService` | `LoanServiceTest.returnsGoodItem`, `LoanServiceTest.returnsDamagedItem` · Postman 15 | ✔ |
+| N1 95% מהחיפושים תוך 2 שניות עם 200 משתמשים | אינדקסים ב-`items` וב-`loans` | | לא נמדד תחת עומס |
+| N2 זמינות 99.5% בשעות הפעילות | | | לא נמדד, תלוי בשרת של המכללה |
+| N3 התחברות, הרשאות, HTTPS, יומן | `SecurityConfig`, `AuditService`, טריגרים | `ApiTest.notLoggedIn`, `ApiTest.studentPermissions`, `ApiTest.managerPermissions`, `ApiTest.browserLogin` · Postman 18–25, 28, 31, 33, 34 | חלקי: אין חיבור ל-SSO של המכללה ואין HTTPS בהרצה מקומית |
 
 <a id="tests"></a>
 ## 7. בדיקות

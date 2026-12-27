@@ -8,8 +8,19 @@
 |---|---|
 | [`server`](server) | שרת Java 21 ו-Spring Boot: REST API, JPA/Hibernate, Lombok, Spring Security |
 | [`client`](client) | לקוח נפרד ב-React ו-Vite, בעברית |
+| [`database`](database) | סקריפטים ל-MySQL: מבנה הטבלאות ונתוני דמה |
 | [`postman`](postman) | אוסף בקשות לכל נקודות הקצה, עם בדיקה אוטומטית בכל בקשה |
 | [`docs`](docs/documentation.md) | תרשים ERD, נקודות קצה, הרשאות, טבלת עקיבות, בדיקות וצילומי מסך |
+
+## מה נדרש לבדיקה
+
+| # | נדרש | איפה |
+|---|---|---|
+| 1 | תרשים ישויות (Schema) של מסד הנתונים | [תיעוד, פרק 2](docs/documentation.md#erd) |
+| 2 | רשימת נקודות קצה | [תיעוד, פרק 4](docs/documentation.md#api) |
+| 3 | טבלת הרשאות | [תיעוד, פרק 5](docs/documentation.md#security) |
+| 4 | סקריפטים למבנה מסד הנתונים, עם נתוני דמה | [`database/1-schema.sql`](database/1-schema.sql) ואחריו [`database/2-mock-data.sql`](database/2-mock-data.sql) ([איך מריצים](docs/documentation.md#sql)) |
+| 5 | טבלת עקיבות | [תיעוד, פרק 6](docs/documentation.md#requirements) |
 
 ## הפעלה
 
@@ -42,7 +53,7 @@ npm run dev
 
 ## משתמשי הדגמה
 
-הסיסמה של כולם: `Demo2026!`. המשתמשים קיימים רק אחרי הפעלה עם נתוני הדגמה.
+הסיסמה של כולם: `Demo2026!`. המשתמשים קיימים אחרי הפעלה עם `start-server-demo.cmd`, או אחרי הרצת הסקריפטים שבתיקייה `database`.
 
 | דוא"ל | תפקיד | מה אפשר לבדוק |
 |---|---|---|
