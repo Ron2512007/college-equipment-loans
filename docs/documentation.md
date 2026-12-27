@@ -121,7 +121,7 @@ erDiagram
 | `loans` – `notifications` | 1:N | כל הודעה שייכת להשאלה, ודרכה לסטודנט |
 | `audit_log` | בלי קשר | בכוונה בלי מפתח זר, כדי שההיסטוריה לא תהיה תלויה בשורות שהיא מתארת |
 
-`students` ו-`items` יחד יוצרים קשר N:M דרך `loans`, שהיא ישות עם נתונים משלה (תאריכים, מצב, מנהל).
+הטבלאות `students` ו-`items` יחד יוצרות קשר N:M דרך `loans`, שהיא ישות עם נתונים משלה (תאריכים, מצב, מנהל).
 
 **ערכים קבועים**
 
@@ -143,7 +143,7 @@ erDiagram
 
 **הסקריפט הראשון מוחק את הטבלאות הקיימות ב-`college_equipment` ויוצר אותן מחדש.** אפשר להריץ את שניהם שוב בכל זמן.
 
-- **MySQL Workbench:** פותחים את הקובץ הראשון (File ← Open SQL Script), מריצים את כולו (סמל הברק), ואז עושים אותו דבר עם הקובץ השני.
+- **בתוכנת MySQL Workbench:** פותחים את הקובץ הראשון (File ← Open SQL Script), מריצים את כולו (סמל הברק), ואז עושים אותו דבר עם הקובץ השני.
 - **מהטרמינל**, בתיקייה הראשית של הפרויקט:
 
 </div>
@@ -185,10 +185,10 @@ Client -> Controller (@Valid DTO) -> Service (rules, @Transactional) -> Reposito
 
 <div dir="rtl">
 
-- **Controller** מקבל בקשה, בודק את המבנה שלה ומחזיר קוד מתאים. אין בו כללים ואין SQL.
-- **Service** מכיל את כל הכללים. כללי ההשאלה נמצאים ב-[`LoanService`](../server/src/main/java/com/college/loans/service/LoanService.java).
-- **Repository** ניגש לנתונים דרך Spring Data JPA.
-- [`GlobalExceptionHandler`](../server/src/main/java/com/college/loans/exception/GlobalExceptionHandler.java) הופך חריגות לקוד מתאים ולתשובה אחידה: `{"error": "הסבר בעברית"}`.
+- **שכבת Controller** מקבלת בקשה, בודקת את המבנה שלה ומחזירה קוד מתאים. אין בה כללים ואין SQL.
+- **שכבת Service** מכילה את כל הכללים. כללי ההשאלה נמצאים ב-[`LoanService`](../server/src/main/java/com/college/loans/service/LoanService.java).
+- **שכבת Repository** ניגשת לנתונים דרך Spring Data JPA.
+- **טיפול בשגיאות:** [`GlobalExceptionHandler`](../server/src/main/java/com/college/loans/exception/GlobalExceptionHandler.java) הופך חריגות לקוד מתאים ולתשובה אחידה: `{"error": "הסבר בעברית"}`.
 
 **שני סטודנטים מזמינים אותו פריט באותו רגע.** `LoanService.book` נועל את השורה של הסטודנט ושל הפריט עד סוף הפעולה, ולכן ההזמנה השנייה מחכה, רואה את הראשונה, ומקבלת 409.
 
@@ -258,24 +258,24 @@ Client -> Controller (@Valid DTO) -> Service (rules, @Transactional) -> Reposito
 <a id="requirements"></a>
 ## 6. טבלת עקיבות (Traceability)
 
-כל דרישה, איפה היא ממומשת בקוד ואיך היא נבדקה. המספרים הם של בקשות Postman ב[פרק 7](#tests). העמודה "דרישה" ב[טבלת נקודות הקצה](#api) מקשרת גם בין כל נקודת קצה לדרישה שלה.
+כל דרישה, איפה היא ממומשת בקוד ואיך היא נבדקה. המספרים הם של בקשות Postman ב[פרק 7](#tests), ושמות הבדיקות ב-`LoanServiceTest` מתחילים במספר הדרישה. העמודה "דרישה" ב[טבלת נקודות הקצה](#api) מקשרת גם בין כל נקודת קצה לדרישה שלה.
 
-| דרישה | איפה ממומשת | איך נבדקה | מצב |
+| דרישה | מצב | איפה ממומשת | איך נבדקה |
 |---|---|---|---|
-| U1 חיפוש ציוד פנוי והזמנה | `ItemService`, `LoanService.book`, `StudentPage` | `ApiTest.availableItems`, `ApiTest.book` · Postman 2, 6 | ✔ |
-| U2 רישום מסירה והחזרה | `LoanService.pickup`, `LoanService.giveBack`, `DeskTab` | `ApiTest.pickupAndReturn` · Postman 11, 12, 15 | ✔ |
-| U3 תזכורת יום לפני, והודעה בכל יום איחור | `NotificationService.sendDailyReminders`, `DailyJobs` | Postman 16, 32 | חלקי: ההודעה מוצגת במערכת, לא נשלח דוא"ל |
-| U4 הוספה, עדכון והוצאה משימוש | `ItemService`, `CatalogTab` | `ApiTest.addItem`, `ApiTest.changeItemStatus` · Postman 3, 4, 5, 26, 27 | ✔ |
-| U5 מאחר או חסום לא מזמין | `LoanService.checkStudentMayBook`, `StudentsTab` | `LoanServiceTest.rejectsBlockedStudent`, `LoanServiceTest.rejectsLateStudent` · Postman 10, 29, 30 | ✔ |
-| S1.1 סינון לפי קטגוריה ותאריכים, רק פריט תקין ולא תפוס | `ItemRepository`, `ItemService` | `ApiTest.availableItems`, `LoanServiceTest.rejectsOverlap`, `BookingRaceTest` · Postman 2, 8 | ✔ |
-| S1.2 עד 7 ימים, עד 3 פריטים, "ממתינה לאיסוף" | `LoanService.checkDates`, `LoanService.checkStudentMayBook` | `LoanServiceTest.allowsSevenDays`, `LoanServiceTest.rejectsEightDays`, `LoanServiceTest.rejectsFourthItem` · Postman 6, 7, 9 | ✔ |
-| S1.3 ביטול הזמנה שלא נאספה והודעה | `LoanService.cancelUncollected`, `DailyJobs` | `LoanServiceTest.keepsTodaysBookingsBeforeClosing`, `LoanServiceTest.cancelsTodaysBookingsAfterClosing` · Postman 17 | ✔ |
-| S2.1 ברקוד ותעודת זהות, רק הזמנה להיום, שמירת שעה ושם המנהל | `LoanService.pickup` | `LoanServiceTest.picksUp`, `LoanServiceTest.rejectsPickupWithoutBooking` · Postman 12, 13 | ✔ קורא ברקוד מקליד לשדה כמו מקלדת |
-| S2.2 מצב מרשימה סגורה, תיאור חובה עד 500 תווים, תמונה לא חובה | `LoanService.giveBack`, `ReturnForm` | `LoanServiceTest.rejectsDamageWithoutDescription` · Postman 14 | חלקי: תמונה כקישור, בלי העלאת קובץ |
-| S2.3 תקין חוזר למלאי מיד, אחרת לבדיקה, ואישור לסטודנט | `LoanService.giveBack`, `NotificationService` | `LoanServiceTest.returnsGoodItem`, `LoanServiceTest.returnsDamagedItem` · Postman 15 | ✔ |
-| N1 95% מהחיפושים תוך 2 שניות עם 200 משתמשים | אינדקסים ב-`items` וב-`loans` | | לא נמדד תחת עומס |
-| N2 זמינות 99.5% בשעות הפעילות | | | לא נמדד, תלוי בשרת של המכללה |
-| N3 התחברות, הרשאות, HTTPS, יומן | `SecurityConfig`, `AuditService`, טריגרים | `ApiTest.notLoggedIn`, `ApiTest.studentPermissions`, `ApiTest.managerPermissions`, `ApiTest.browserLogin` · Postman 18–25, 28, 31, 33, 34 | חלקי: אין חיבור ל-SSO של המכללה ואין HTTPS בהרצה מקומית |
+| U1 חיפוש ציוד פנוי והזמנה | ✔ | `ItemService`, `LoanService.book`, `StudentPage` | `ApiTest`, Postman 2, 6 |
+| U2 רישום מסירה והחזרה | ✔ | `LoanService.pickup`, `LoanService.giveBack`, `DeskTab` | `ApiTest`, Postman 11, 12, 15 |
+| U3 תזכורת יום לפני, והודעה בכל יום איחור | חלקי: ההודעה מוצגת במערכת, לא נשלח דוא"ל | `NotificationService.sendDailyReminders`, `DailyJobs` | Postman 16, 32 |
+| U4 הוספה, עדכון והוצאה משימוש | ✔ | `ItemService`, `CatalogTab` | `ApiTest`, Postman 3, 4, 5, 26, 27 |
+| U5 מאחר או חסום לא מזמין | ✔ | `LoanService.checkStudentMayBook`, `StudentsTab` | `LoanServiceTest`, `ApiTest`, Postman 10, 29, 30 |
+| S1.1 סינון לפי קטגוריה ותאריכים, רק פריט תקין ולא תפוס | ✔ | `ItemRepository`, `ItemService` | `LoanServiceTest`, `ApiTest`, `BookingRaceTest`, Postman 2, 8 |
+| S1.2 עד 7 ימים, עד 3 פריטים, "ממתינה לאיסוף" | ✔ | `LoanService.checkDates`, `LoanService.checkStudentMayBook` | `LoanServiceTest`, `ApiTest`, Postman 6, 7, 9 |
+| S1.3 ביטול הזמנה שלא נאספה והודעה | ✔ | `LoanService.cancelUncollected`, `DailyJobs` | `LoanServiceTest`, Postman 17 |
+| S2.1 ברקוד ותעודת זהות, רק הזמנה להיום, שמירת שעה ושם המנהל | ✔ קורא ברקוד מקליד לשדה כמו מקלדת | `LoanService.pickup` | `LoanServiceTest`, `ApiTest`, Postman 12, 13 |
+| S2.2 מצב מרשימה סגורה, תיאור חובה עד 500 תווים, תמונה לא חובה | חלקי: תמונה כקישור, בלי העלאת קובץ | `LoanService.giveBack`, `ReturnForm` | `LoanServiceTest`, `ApiTest`, Postman 14 |
+| S2.3 תקין חוזר למלאי מיד, אחרת לבדיקה, ואישור לסטודנט | ✔ | `LoanService.giveBack`, `NotificationService` | `LoanServiceTest`, Postman 15 |
+| N1 95% מהחיפושים תוך 2 שניות עם 200 משתמשים | לא נמדד תחת עומס | אינדקסים ב-`items` וב-`loans` | |
+| N2 זמינות 99.5% בשעות הפעילות | לא נמדד, תלוי בשרת של המכללה | | |
+| N3 התחברות, הרשאות, HTTPS, יומן | חלקי: אין חיבור ל-SSO של המכללה ואין HTTPS בהרצה מקומית | `SecurityConfig`, `AuditService`, טריגרים | `LoanServiceTest`, `ApiTest`, Postman 18–25, 28, 31, 33, 34 |
 
 <a id="tests"></a>
 ## 7. בדיקות

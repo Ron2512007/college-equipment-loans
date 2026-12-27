@@ -32,8 +32,8 @@
 
 שני החלונות צריכים להישאר פתוחים כל זמן שמשתמשים באתר.
 
-- `start-server-demo.cmd` מוחק בכל הפעלה את הטבלאות של `college_equipment` וטוען נתוני הדגמה חדשים, עם תאריכים יחסיים להיום.
-- `start-server.cmd` מפעיל בלי למחוק. משתמשים בו אחרי ההפעלה הראשונה, כדי לשמור על הנתונים.
+- הקובץ `start-server-demo.cmd` מוחק בכל הפעלה את הטבלאות של `college_equipment` וטוען נתוני הדגמה חדשים, עם תאריכים יחסיים להיום.
+- הקובץ `start-server.cmd` מפעיל בלי למחוק. משתמשים בו אחרי ההפעלה הראשונה, כדי לשמור על הנתונים.
 - אם מוגדר ב-Windows משתנה סביבה בשם `DB_PASSWORD`, השרת משתמש בו ולא בקובץ <code dir="ltr">.env</code>.
 
 הפעלה מהטרמינל, בלי הקבצים האלה:
@@ -81,7 +81,7 @@ mvnw.cmd test
 
 <div dir="rtl">
 
-**Postman**: מפעילים את `start-server-demo.cmd`, מייבאים ל-Postman את הקובץ [`postman/equipment-loans.postman_collection.json`](postman/equipment-loans.postman_collection.json), ומריצים את כל האוסף לפי הסדר (Run collection). הכתובת `baseUrl` מוגדרת באוסף: `http://localhost:8081`.
+**בדיקה עם Postman**: מפעילים את `start-server-demo.cmd`, מייבאים ל-Postman את הקובץ [`postman/equipment-loans.postman_collection.json`](postman/equipment-loans.postman_collection.json), ומריצים את כל האוסף לפי הסדר (Run collection). הכתובת `baseUrl` מוגדרת באוסף: `http://localhost:8081`.
 
 בתיקייה הראשונה 17 הבקשות מתרגיל ההשלמה. כולן מחזירות את הקוד שנדרש בטבלה, ואין בקשה שהקוד שלה שונה. בתיקייה השנייה 17 בקשות נוספות לשאר נקודות הקצה ולהרשאות.
 
